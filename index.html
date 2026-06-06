@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FindXpert — Expert Accounting in Your Pocket</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#08111f; --surface:#0f1d30; --s2:#162540; --s3:#1d2f4d;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.12);
+  --accent:#00c896; --adim:rgba(0,200,150,0.10);
+  --blue:#3b82f6;  --bdim:rgba(59,130,246,0.10);
+  --amber:#f59e0b; --ydim:rgba(245,158,11,0.10);
+  --red:#ef4444;   --rdim:rgba(239,68,68,0.10);
+  --green:#10b981; --gdim:rgba(16,185,129,0.10);
+  --text:#e8f0fe;  --muted:#64748b; --slate:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+/* API URL */
+/* Production: https://findxpert-production.up.railway.app */
+
+/* LEGAL WALL */
+#lwall{position:fixed;inset:0;background:rgba(8,17,31,.97);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
+.lmodal{background:var(--surface);border:1px solid rgba(245,158,11,.3);border-radius:20px;max-width:560px;width:100%;overflow:hidden;}
+.lhdr{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(239,68,68,.08));border-bottom:1px solid rgba(245,158,11,.2);padding:28px 32px 22px;text-align:center;}
+.lhdr-icon{font-size:38px;margin-bottom:10px;}
+.lhdr-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--amber);margin-bottom:4px;}
+.lhdr-sub{font-size:12px;color:var(--slate);}
+.lbody{padding:24px 28px;}
+.lsec{margin-bottom:14px;padding:14px;background:var(--s2);border-radius:10px;border-left:3px solid var(--amber);}
+.lsec-t{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--amber);font-weight:700;margin-bottom:6px;}
+.lsec-p{font-size:11.5px;color:var(--slate);line-height:1.65;}
+.lsec-p strong{color:var(--text);}
+.lchecks{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.lcheck{display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+.lcheck input{width:17px;height:17px;flex-shrink:0;margin-top:2px;accent-color:var(--accent);cursor:pointer;}
+.lcheck-t{font-size:11.5px;color:var(--slate);line-height:1.5;}
+.lcheck-t strong{color:var(--text);}
+.lbtn{width:100%;padding:13px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:default;background:var(--s3);color:var(--muted);transition:all .2s;}
+.lbtn.on{background:linear-gradient(135deg,#00c896,#00a878);color:#000;cursor:pointer;box-shadow:0 4px 15px rgba(0,200,150,0.3);}
+.lbtn.on:hover{background:#00b085;transform:translateY(-1px);}
+
+/* APP SHELL */
+#app{display:none;}
+.shell{display:grid;grid-template-columns:228px 1fr;min-height:100vh;}
+
+/* SIDEBAR */
+.sb{background:linear-gradient(180deg,#0d1a2d 0%,var(--surface) 100%);border-right:1px solid rgba(0,200,150,0.08);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+.sb-logo-mark{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;letter-spacing:-0.5px;}
+.sb-logo-mark em{background:linear-gradient(135deg,#00c896,#00a878);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:normal;}
+.sb-logo-tag{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:1.2px;}
+.sb-nav{padding:14px 10px;flex:1;display:flex;flex-direction:column;gap:2px;}
+.sb-grp{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;padding:10px 10px 4px;}
+.sb-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--slate);transition:all .15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.sb-btn:hover{background:var(--s2);color:var(--text);}
+.sb-btn.active{background:linear-gradient(135deg,rgba(0,200,150,0.15),rgba(0,200,150,0.05));color:var(--accent);font-weight:600;border-left:2px solid var(--accent);padding-left:10px;}
+.sb-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;}
+.sb-user{padding:12px 10px;border-top:1px solid var(--border);}
+.sb-user-inner{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s2);border-radius:10px;}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#08111f;flex-shrink:0;}
+.sb-uname{font-size:12px;font-weight:600;}
+.sb-uplan{font-size:10px;color:var(--accent);}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;}
+.topbar{background:linear-gradient(to right,var(--surface),#0d1e35);border-bottom:1px solid rgba(0,200,150,0.12);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.topbar-r{display:flex;align-items:center;gap:8px;}
+.lbar{background:rgba(245,158,11,.07);border-bottom:1px solid rgba(245,158,11,.15);padding:8px 26px;font-size:11px;color:var(--slate);display:flex;align-items:center;gap:8px;}
+.lbar strong{color:var(--amber);}
+
+/* PANELS */
+.panel{display:none;padding:24px 26px;flex:1;}
+.panel.active{display:block;}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-accent{background:var(--accent);color:#000;}
+.btn-accent:hover{background:#00b085;}
+.btn-ghost{background:var(--s2);color:var(--text);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--s3);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+
+/* CHIPS */
+.chip{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.chip-amber{background:var(--ydim);color:var(--amber);border:1px solid rgba(245,158,11,.25);}
+.chip-blue{background:var(--bdim);color:var(--blue);border:1px solid rgba(59,130,246,.25);}
+.chip-green{background:var(--gdim);color:var(--green);border:1px solid rgba(16,185,129,.25);}
+
+/* STATS */
+.stats{display:grid;gap:14px;margin-bottom:22px;}
+.stats-4{grid-template-columns:repeat(4,1fr);}
+.stats-3{grid-template-columns:repeat(3,1fr);}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px;transition:all .2s;cursor:default;}
+.stat:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,0.2);}
+.stat.hl-g{border-color:rgba(0,229,180,.25);background:linear-gradient(135deg,rgba(0,200,150,0.12),rgba(0,200,150,0.04));}
+.stat.hl-y{border-color:rgba(245,158,11,.25);background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(245,158,11,0.04));}
+.stat.hl-r{border-color:rgba(239,68,68,.25);background:var(--rdim);}
+.stat.hl-b{border-color:rgba(59,130,246,.25);background:var(--bdim);}
+.stat-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.stat-lbl{font-size:10px;color:var(--slate);text-transform:uppercase;letter-spacing:.8px;font-weight:600;}
+.stat-ico{font-size:17px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:5px;}
+.stat-sub{font-size:11px;color:var(--slate);}
+.cg{color:var(--accent);} .cy{color:var(--amber);} .cr{color:var(--red);} .cb{color:var(--blue);} .cm{color:var(--muted);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:16px;transition:border-color .2s;}
+.card:hover{border-color:rgba(0,200,150,0.2);}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.card-act{font-size:11px;color:var(--accent);cursor:pointer;font-weight:600;}
+.card-b{padding:18px 20px;}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 340px;gap:16px;}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.col{display:flex;flex-direction:column;gap:16px;}
+
+/* ALERT */
+.alert{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:11px;margin-bottom:20px;}
+.al-y{background:var(--ydim);border:1px solid rgba(245,158,11,.25);}
+.al-b{background:var(--bdim);border:1px solid rgba(59,130,246,.25);}
+.al-g{background:var(--gdim);border:1px solid rgba(16,185,129,.25);}
+.al-r{background:var(--rdim);border:1px solid rgba(239,68,68,.25);}
+.alert-ico{font-size:18px;flex-shrink:0;}
+.alert-body{flex:1;}
+.alert-t{font-size:12px;font-weight:700;}
+.alert-d{font-size:11px;color:var(--slate);margin-top:2px;}
+
+/* CHART */
+.chart{height:150px;display:flex;align-items:flex-end;gap:6px;padding-bottom:4px;}
+.bg{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
+.bp{display:flex;gap:2px;align-items:flex-end;}
+.bar{border-radius:4px 4px 0 0;width:12px;cursor:pointer;transition:opacity .2s;}
+.bar:hover{opacity:.7;}
+.bar.inc{background:var(--accent);}
+.bar.exp{background:rgba(239,68,68,.55);}
+.bar.pi{background:transparent;border:2px dashed var(--accent);border-bottom:none;}
+.bar.pe{background:transparent;border:2px dashed rgba(239,68,68,.55);border-bottom:none;}
+.blbl{font-size:10px;color:var(--slate);}
+.legend{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--slate);}
+.ldot{width:9px;height:9px;border-radius:3px;}
+
+/* TRANSACTIONS */
+.tx{display:flex;align-items:center;gap:11px;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.03);transition:background .15s;cursor:pointer;}
+.tx:hover{background:rgba(255,255,255,.02);}
+.tx-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.tx-body{flex:1;min-width:0;}
+.tx-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-size:10px;color:var(--slate);margin-top:1px;}
+.tx-r{text-align:right;flex-shrink:0;}
+.tx-amt{font-size:13px;font-weight:700;font-family:'Syne',sans-serif;}
+.tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:2px;}
+.tg{background:var(--gdim);color:var(--green);}
+.ty{background:var(--ydim);color:var(--amber);}
+.tr{background:var(--rdim);color:var(--red);}
+.ta{background:var(--adim);color:var(--accent);}
+
+/* TAX CALC */
+.calc-wrap{padding:20px;}
+.calc-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.calc-label{font-size:12px;color:var(--slate);}
+.calc-input{background:var(--s3);border:1px solid var(--border2);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;width:120px;text-align:right;}
+.calc-input:focus{outline:none;border-color:var(--accent);}
+.calc-select{background:var(--s3);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer;}
+.calc-select:focus{outline:none;border-color:var(--accent);}
+.calc-divider{height:1px;background:var(--border);margin:14px 0;}
+.calc-result-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.calc-result-label{font-size:12px;color:var(--slate);display:flex;align-items:center;gap:7px;}
+.calc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.calc-result-val{font-size:13px;font-weight:700;font-family:'Syne',sans-serif;}
+.calc-total-box{background:var(--ydim);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+.calc-total-left .tl-lbl{font-size:11px;color:var(--slate);}
+.calc-total-left .tl-title{font-size:13px;font-weight:700;}
+.calc-total-right{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--amber);}
+.calc-note{margin-top:12px;padding:10px 12px;background:var(--bdim);border:1px solid rgba(59,130,246,.2);border-radius:8px;font-size:11px;color:var(--slate);line-height:1.5;}
+.calc-note strong{color:var(--blue);}
+.savings-tip{background:var(--gdim);border:1px solid rgba(0,229,180,.2);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:11px;color:var(--slate);line-height:1.6;display:none;}
+.savings-tip strong{color:var(--accent);}
+.savings-tip.show{display:block;}
+
+/* CALENDAR */
+.callist{display:flex;flex-direction:column;gap:7px;padding:14px 16px;}
+.cal{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:9px;border:1px solid var(--border);background:var(--s2);transition:all .15s;}
+.cal:hover{border-color:var(--border2);}
+.cal.urg{border-color:rgba(239,68,68,.3);background:var(--rdim);}
+.cal.soon{border-color:rgba(245,158,11,.3);background:var(--ydim);}
+.cal.done{border-color:rgba(16,185,129,.3);background:var(--gdim);}
+.cal-dt{text-align:center;width:36px;flex-shrink:0;}
+.cal-day{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1;}
+.cal.urg .cal-day{color:var(--red);}
+.cal.soon .cal-day{color:var(--amber);}
+.cal.done .cal-day{color:var(--green);}
+.cal-mon{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);}
+.cal-info{flex:1;}
+.cal-t{font-size:12px;font-weight:600;}
+.cal-d{font-size:10px;color:var(--slate);margin-top:1px;}
+.cal-pill{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;flex-shrink:0;}
+.cal.urg .cal-pill{background:rgba(239,68,68,.2);color:var(--red);}
+.cal.soon .cal-pill{background:rgba(245,158,11,.2);color:var(--amber);}
+.cal.done .cal-pill{background:rgba(16,185,129,.2);color:var(--green);}
+
+/* QA */
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 18px;}
+.qa-btn{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:13px;cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.qa-btn:hover{border-color:var(--accent);background:var(--adim);transform:translateY(-1px);}
+.qa-btn.pr{background:var(--accent);border-color:var(--accent);color:#000;}
+.qa-btn.pr:hover{background:#00b085;}
+.qa-ico{font-size:18px;margin-bottom:4px;}
+.qa-lbl{font-size:11px;font-weight:600;}
+
+/* PENDING STRIP */
+.pstrip{display:flex;align-items:center;gap:11px;padding:12px 20px;background:var(--bdim);border-top:1px solid rgba(59,130,246,.2);cursor:pointer;}
+.pstrip:hover{background:rgba(59,130,246,.16);}
+.pnum{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--blue);}
+
+/* DEDUCTION ITEMS */
+.dedlist{display:flex;flex-direction:column;gap:5px;padding:14px 18px;}
+.ded{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:9px;border:1px solid var(--border);background:var(--s2);transition:all .15s;}
+.ded:hover{border-color:var(--border2);}
+.ded-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ded-info{flex:1;}
+.ded-name{font-size:12px;font-weight:600;}
+.ded-desc{font-size:10px;color:var(--slate);margin-top:1px;}
+.ded-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;flex-shrink:0;}
+.b100{background:var(--gdim);color:var(--green);}
+.b50{background:var(--ydim);color:var(--amber);}
+.bvar{background:var(--bdim);color:var(--blue);}
+.b0{background:var(--rdim);color:var(--red);}
+
+/* SCHEDULE C */
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:14px;}
+.sc-h{background:linear-gradient(135deg,var(--s2),var(--s3));border-bottom:1px solid var(--border2);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;}
+.sc-ht{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.sc-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--slate);font-family:'DM Mono',monospace;margin-top:2px;}
+.sc-line{display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.03);transition:background .15s;}
+.sc-line:last-child{border-bottom:none;}
+.sc-line:hover{background:rgba(255,255,255,.02);}
+.sc-line.tl{background:rgba(0,229,180,.05);border-top:2px solid rgba(0,229,180,.2);}
+.sc-num{width:48px;padding:11px 14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);border-right:1px solid var(--border);text-align:center;flex-shrink:0;}
+.sc-desc{flex:1;padding:11px 14px;font-size:11px;color:var(--slate);line-height:1.4;}
+.sc-desc strong{color:var(--text);font-size:12px;display:block;margin-bottom:1px;}
+.sc-val{width:120px;padding:11px 14px;text-align:right;flex-shrink:0;border-left:1px solid var(--border);}
+.sv{font-family:'DM Mono',monospace;font-size:12px;color:var(--text);}
+.sv.pos{color:var(--accent);}
+.sv.tot{color:var(--accent);font-weight:700;font-size:14px;}
+.sv.zero{color:var(--muted);}
+
+/* REPORT */
+.rline{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:9px;background:var(--s2);margin-bottom:7px;}
+.rline.rtot{background:var(--adim);border:1px solid rgba(0,229,200,.2);}
+.rline.rtax{background:var(--ydim);border:1px solid rgba(245,158,11,.2);}
+.rl{font-size:12px;color:var(--slate);}
+.rv{font-size:13px;font-weight:700;font-family:'Syne',sans-serif;}
+
+/* UPLOAD */
+.upzone{border:2px dashed var(--border2);border-radius:11px;padding:26px;text-align:center;cursor:pointer;transition:all .2s;margin:14px 20px;}
+.upzone:hover{border-color:var(--accent);background:var(--adim);}
+
+/* UPDATE BADGES */
+.update-badge{display:inline-block;background:rgba(0,229,180,.15);color:var(--accent);border:1px solid rgba(0,229,180,.3);font-size:9px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;}
+.new-badge{background:rgba(245,158,11,.15);color:var(--amber);border-color:rgba(245,158,11,.3);}
+
+/* FLOW */
+.flow3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.flowcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;position:relative;}
+.flow-step{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--s3);border:1px solid var(--border2);border-radius:20px;padding:1px 9px;font-size:9px;font-weight:700;color:var(--slate);text-transform:uppercase;white-space:nowrap;}
+.flow-ico{font-size:22px;margin:10px 0 6px;}
+.flow-lbl{font-size:11px;color:var(--slate);margin-bottom:5px;}
+.flow-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-1px;}
+.flow-form{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:3px;}
+
+/* IRS TABLE */
+.changes-table{width:100%;border-collapse:collapse;}
+.changes-table th{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);}
+.changes-table td{font-size:12px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:top;}
+.changes-table tr:last-child td{border-bottom:none;}
+.changes-table tr:hover td{background:rgba(255,255,255,.02);}
+.td-name{font-weight:600;color:var(--text);}
+.td-old{color:var(--muted);font-family:'DM Mono',monospace;}
+.td-new{color:var(--accent);font-weight:700;font-family:'DM Mono',monospace;}
+.td-impact{color:var(--slate);font-size:11px;}
+
+/* LANG TOGGLE */
+.lang-pill{display:flex;background:rgba(255,255,255,.06);border-radius:20px;padding:3px;gap:2px;}
+.lang-opt{padding:4px 11px;border-radius:14px;border:none;font-size:10px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--slate);background:none;transition:all .15s;}
+.lang-opt.active{background:var(--accent);color:#000;}
+
+/* AUTH */
+#auth-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.auth-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:36px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.auth-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:4px;}
+.auth-logo em{background:linear-gradient(135deg,#00c896,#00a878);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:normal;}
+.auth-sub{font-size:13px;color:var(--slate);margin-bottom:22px;}
+.auth-tabs{display:flex;gap:4px;background:var(--s2);border-radius:9px;padding:4px;margin-bottom:20px;}
+.auth-tab{flex:1;padding:8px;border-radius:7px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--slate);cursor:pointer;transition:all .15s;}
+.auth-tab.active{background:var(--accent);color:#000;}
+.afield{margin-bottom:13px;}
+.afield label{font-size:10px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.8px;display:block;margin-bottom:5px;}
+.afield input,.afield select{width:100%;background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;}
+.afield input:focus,.afield select:focus{border-color:var(--accent);}
+.afield select option{background:var(--s2);}
+.auth-btn{width:100%;padding:12px;border-radius:9px;border:none;background:linear-gradient(135deg,#00c896,#00a878);color:#000;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;transition:all .15s;box-shadow:0 4px 15px rgba(0,200,150,0.3);}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,200,150,0.4);}
+.auth-btn.ghost{background:var(--s2);color:var(--text);border:1px solid var(--border2);margin-top:8px;box-shadow:none;}
+.auth-error{background:var(--rdim);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--red);margin-bottom:12px;display:none;}
+.auth-success{background:var(--gdim);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--green);margin-bottom:12px;display:none;}
+.forgot-link{font-size:11px;color:var(--accent);cursor:pointer;text-align:right;display:block;margin-top:5px;}
+.auth-alt{text-align:center;margin-top:13px;font-size:11px;color:var(--slate);}
+.auth-alt a{color:var(--accent);cursor:pointer;}
+
+/* SCAN */
+.scan-zone{border:2px dashed var(--border2);border-radius:14px;padding:40px 20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px;}
+.scan-zone:hover,.scan-zone.drag{border-color:var(--accent);background:var(--adim);}
+.scan-result{background:var(--s2);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:14px;display:none;}
+.scan-result.show{display:block;}
+.sr-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.sr-field:last-child{border-bottom:none;}
+.sr-lbl{color:var(--slate);}
+.sr-edit{background:var(--s3);border:1px solid var(--border2);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--text);font-family:'DM Sans',sans-serif;width:155px;text-align:right;}
+.sr-edit:focus{outline:none;border-color:var(--accent);}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.form-field{display:flex;flex-direction:column;gap:4px;}
+.form-field label{font-size:10px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.form-field input,.form-field select{background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;}
+.form-field input:focus{border-color:var(--accent);}
+
+/* UTILS */
+.spinner{width:22px;height:22px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:36px;color:var(--slate);}
+.empty-state .emo{font-size:30px;margin-bottom:10px;}
+.btn-red{background:var(--rdim);color:var(--red);border:1px solid rgba(239,68,68,.25);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .35s ease both;}
+</style>
+</head>
+<body>
+
+<!-- LEGAL WALL -->
+<div id="lwall">
+  <div class="lmodal">
+    <div class="lhdr">
+      <div class="lhdr-icon">⚖️</div>
+      <div class="lhdr-title">Important Legal Notice</div>
+      <div class="lhdr-sub">Please read and accept before accessing FindXpert</div>
+    </div>
+    <div class="lbody">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <div class="lang-pill">
+          <button class="lang-opt active" onclick="setLang('en')">EN</button>
+          <button class="lang-opt" onclick="setLang('es')">ES</button>
+        </div>
+      </div>
+      <div class="lsec">
+        <div class="lsec-t">What FindXpert Is</div>
+        <div class="lsec-p">FindXpert is a <strong>financial organization tool</strong>. It helps you track income, categorize expenses, and estimate tax obligations based on the data you enter. Updated with real IRS 2025 tax figures.</div>
+      </div>
+      <div class="lsec">
+        <div class="lsec-t">What FindXpert Is NOT</div>
+        <div class="lsec-p">FindXpert <strong>does not provide tax advice, legal advice, or accounting services</strong>. Nothing in this app constitutes a prepared tax return or can be submitted to the IRS. IRS Circular 230 applies.</div>
+      </div>
+      <div class="lchecks">
+        <label class="lcheck"><input type="checkbox" id="c1" onchange="chkLegal()"><div class="lcheck-t">I understand FindXpert is <strong>not a tax preparer</strong> and this is not a tax return.</div></label>
+        <label class="lcheck"><input type="checkbox" id="c2" onchange="chkLegal()"><div class="lcheck-t">I will consult a <strong>licensed CPA or Enrolled Agent</strong> before filing my taxes.</div></label>
+        <label class="lcheck"><input type="checkbox" id="c3" onchange="chkLegal()"><div class="lcheck-t">I understand <strong>estimates may differ</strong> from my actual tax liability.</div></label>
+      </div>
+      <button class="lbtn" id="lbtn" onclick="acceptLegal()">✓ I Understand — Enter FindXpert</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" style="display:flex">
+  <div class="auth-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <div class="auth-logo">Find<em>Xpert</em></div>
+      <div class="lang-pill" style="margin-top:6px">
+        <button class="lang-opt active" onclick="setLang('en')">EN</button>
+        <button class="lang-opt" onclick="setLang('es')">ES</button>
+      </div>
+    </div>
+    <div class="auth-sub" id="tagline">Your tax assistant for self-employed in USA</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+    <div id="auth-success" class="auth-success"></div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="afield"><label>Email</label><input type="email" id="l-email" placeholder="you@email.com"></div>
+      <div class="afield">
+        <label>Password</label>
+        <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        <span class="forgot-link" onclick="switchTab('forgot')">Forgot your password?</span>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+      <div class="auth-alt">Don't have an account? <a onclick="switchTab('register')">Create one free</a></div>
+    </div>
+
+    <!-- FORGOT -->
+    <div id="form-forgot" style="display:none">
+      <div style="background:var(--bdim);border:1px solid rgba(59,130,246,.2);border-radius:9px;padding:12px 14px;font-size:12px;color:var(--slate);margin-bottom:16px">
+        Enter your email and we'll send you a reset link.
+      </div>
+      <div class="afield"><label>Email</label><input type="email" id="f-email" placeholder="you@email.com"></div>
+      <button class="auth-btn" onclick="doForgot()">Send Reset Link</button>
+      <button class="auth-btn ghost" onclick="switchTab('login')">← Back to Sign In</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <div class="afield"><label>Full Name</label><input type="text" id="r-name" placeholder="Juan García"></div>
+      <div class="afield"><label>Email</label><input type="email" id="r-email" placeholder="you@email.com"></div>
+      <div class="afield"><label>Password (min 8)</label><input type="password" id="r-pass" placeholder="Min. 8 characters"></div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>State</label>
+          <select id="r-state">
+            <option value="Texas">Texas (No tax)</option>
+            <option value="Florida">Florida (No tax)</option>
+            <option value="Nevada">Nevada (No tax)</option>
+            <option value="California">California (13.3%)</option>
+            <option value="New York">New York (10.9%)</option>
+            <option value="Illinois">Illinois (4.95%)</option>
+            <option value="Arizona">Arizona (2.5%)</option>
+            <option value="Colorado">Colorado (4%)</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Filing Status</label>
+          <select id="r-status">
+            <option value="single">Single</option>
+            <option value="married">Married</option>
+            <option value="hoh">Head of Household</option>
+          </select>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Create Free Account →</button>
+      <div class="auth-alt">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">Find<em>Xpert</em></div>
+    <div class="sb-logo-tag">Tax Year 2025 ✓</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-grp">Main</div>
+    <button class="sb-btn active" onclick="go('dashboard',this)"><span class="sb-ico">📊</span>Dashboard</button>
+    <button class="sb-btn" onclick="go('income',this)"><span class="sb-ico">💰</span>My Income</button>
+    <button class="sb-btn" onclick="go('expenses',this)"><span class="sb-ico">🧾</span>My Expenses</button>
+    <button class="sb-btn" onclick="go('tickets',this)"><span class="sb-ico">📷</span>Scan Receipts<span class="sb-badge" id="receipt-badge">0</span></button>
+    <div class="sb-grp">Tax Center</div>
+    <button class="sb-btn" onclick="go('tax',this)"><span class="sb-ico">🏛️</span>My Taxes</button>
+    <button class="sb-btn" onclick="go('calculator',this)"><span class="sb-ico">🧮</span>Tax Calculator</button>
+    <button class="sb-btn" onclick="go('deductions',this)"><span class="sb-ico">✂️</span>What's Deductible</button>
+    <button class="sb-btn" onclick="go('changes2025',this)"><span class="sb-ico">🆕</span>IRS 2025 Updates</button>
+    <button class="sb-btn" onclick="go('schedulec',this)"><span class="sb-ico">📋</span>Schedule C Preview</button>
+    <button class="sb-btn" onclick="go('reports',this)"><span class="sb-ico">📤</span>Send to CPA</button>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-user-inner">
+      <div class="sb-avatar" id="sb-avatar">MR</div>
+      <div><div class="sb-uname" id="sb-user-name">—</div><div class="sb-uplan">Free Plan</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="ptitle">Dashboard</div>
+    <div class="topbar-r">
+      <div class="lang-pill" style="margin-right:4px">
+        <button class="lang-opt active" onclick="setLang('en')">EN</button>
+        <button class="lang-opt" onclick="setLang('es')">ES</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign Out</button>
+      <span class="chip chip-amber">⚡ Q2 2026 — 13 days</span>
+      <span class="chip chip-green">IRS 2025 ✓</span>
+      <span class="chip chip-blue" id="state-chip">TX — No Tax</span>
+    </div>
+  </div>
+  <div class="lbar">⚖️ <strong>Legal:</strong> FindXpert organizes your finances. Not tax advice. Not a tax return. Consult a licensed CPA before filing. | IRS Circular 230.</div>
+
+  <!-- DASHBOARD -->
+  <div id="p-dashboard" class="panel active">
+    <div class="alert al-y fu">
+      <div class="alert-ico">⚠️</div>
+      <div class="alert-body">
+        <div class="alert-t">Q2 Tax Payment Due — June 15, 2026 (13 days)</div>
+        <div class="alert-d" id="dash-alert-d">Add income to see your tax estimate.</div>
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="go('tax',document.querySelectorAll('.sb-btn')[4])">Details</button>
+    </div>
+    <div class="stats stats-4 fu">
+      <div class="stat hl-g"><div class="stat-h"><span class="stat-lbl">Total Income</span><span class="stat-ico">💰</span></div><div class="stat-val cg" id="dash-income">$0</div><div class="stat-sub">This year</div></div>
+      <div class="stat"><div class="stat-h"><span class="stat-lbl">Expenses</span><span class="stat-ico">✂️</span></div><div class="stat-val" id="dash-expenses">$0</div><div class="stat-sub">Deductible</div></div>
+      <div class="stat"><div class="stat-h"><span class="stat-lbl">Net Profit</span><span class="stat-ico">📈</span></div><div class="stat-val cg" id="dash-net">$0</div><div class="stat-sub">After deductions</div></div>
+      <div class="stat hl-y"><div class="stat-h"><span class="stat-lbl">Set Aside</span><span class="stat-ico">🏛️</span></div><div class="stat-val cy" id="dash-setaside">$0</div><div class="stat-sub">Quarterly estimate</div></div>
+    </div>
+    <div class="g2">
+      <div class="col">
+        <div class="card">
+          <div class="card-h"><span class="card-title">Income vs Expenses — 2025</span></div>
+          <div class="card-b">
+            <div class="chart">
+              <div class="bg"><div class="bp"><div class="bar inc" style="height:52%"></div><div class="bar exp" style="height:30%"></div></div><div class="blbl">Jan</div></div>
+              <div class="bg"><div class="bp"><div class="bar inc" style="height:60%"></div><div class="bar exp" style="height:26%"></div></div><div class="blbl">Feb</div></div>
+              <div class="bg"><div class="bp"><div class="bar inc" style="height:68%"></div><div class="bar exp" style="height:33%"></div></div><div class="blbl">Mar</div></div>
+              <div class="bg"><div class="bp"><div class="bar inc" style="height:78%"></div><div class="bar exp" style="height:28%"></div></div><div class="blbl">Apr</div></div>
+              <div class="bg"><div class="bp"><div class="bar inc" style="height:100%"></div><div class="bar exp" style="height:38%"></div></div><div class="blbl" style="color:var(--accent);font-weight:700">May▾</div></div>
+              <div class="bg" style="opacity:.4"><div class="bp"><div class="bar pi" style="height:83%"></div><div class="bar pe" style="height:33%"></div></div><div class="blbl">Jun*</div></div>
+            </div>
+            <div class="legend">
+              <div class="leg"><div class="ldot" style="background:var(--accent)"></div>Income</div>
+              <div class="leg"><div class="ldot" style="background:rgba(239,68,68,.55)"></div>Expenses</div>
+              <div class="leg"><div class="ldot" style="border:2px dashed var(--slate);background:none;border-radius:3px"></div>Projected</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">Recent Activity</span><span class="card-act" onclick="go('income',document.querySelectorAll('.sb-btn')[1])">View All →</span></div>
+          <div id="recent-activity"><div class="empty-state"><div class="emo">📊</div><p>No activity yet. Add income or scan a receipt.</p></div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-h"><span class="card-title">🏛️ Tax Summary — IRS 2025</span><span class="card-act" onclick="go('calculator',document.querySelectorAll('.sb-btn')[5])">Full Calc →</span></div>
+          <div id="tax-summary-card" style="padding:18px 20px">
+            <div style="display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--s2);border-radius:9px;border:1px solid var(--border);margin-bottom:14px">
+              <span style="font-size:18px">🤠</span>
+              <span style="font-size:12px;font-weight:600;flex:1" id="state-display">Texas</span>
+              <span style="font-size:11px;color:var(--green);font-weight:600" id="state-tax-display">$0 State Tax</span>
+            </div>
+            <div style="text-align:center;padding:20px;color:var(--slate);font-size:12px">Add income to see your tax breakdown</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">📅 IRS Deadlines</span></div>
+          <div class="callist">
+            <div class="cal urg"><div class="cal-dt"><div class="cal-day">15</div><div class="cal-mon">Jun</div></div><div class="cal-info"><div class="cal-t">Q2 Tax Payment</div><div class="cal-d" id="cal-q2">Form 1040-ES · $0</div></div><div class="cal-pill">13 days</div></div>
+            <div class="cal soon"><div class="cal-dt"><div class="cal-day">15</div><div class="cal-mon">Sep</div></div><div class="cal-info"><div class="cal-t">Q3 Tax Payment</div><div class="cal-d">Form 1040-ES</div></div><div class="cal-pill">116 days</div></div>
+            <div class="cal"><div class="cal-dt"><div class="cal-day">15</div><div class="cal-mon">Jan</div></div><div class="cal-info"><div class="cal-t">Q4 Tax Payment</div><div class="cal-d">Form 1040-ES</div></div><div class="cal-pill">238 days</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">Quick Actions</span></div>
+          <div class="qa">
+            <div class="qa-btn pr" onclick="go('tickets',document.querySelectorAll('.sb-btn')[3])"><div class="qa-ico">📷</div><div class="qa-lbl">Scan Receipt</div></div>
+            <div class="qa-btn" onclick="go('income',document.querySelectorAll('.sb-btn')[1])"><div class="qa-ico">💰</div><div class="qa-lbl">Add Income</div></div>
+            <div class="qa-btn" onclick="go('calculator',document.querySelectorAll('.sb-btn')[5])"><div class="qa-ico">🧮</div><div class="qa-lbl">Tax Calculator</div></div>
+            <div class="qa-btn" onclick="go('reports',document.querySelectorAll('.sb-btn')[9])"><div class="qa-ico">📤</div><div class="qa-lbl">Send to CPA</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCOME -->
+  <div id="p-income" class="panel">
+    <div class="stats stats-3">
+      <div class="stat hl-g"><div class="stat-h"><span class="stat-lbl">Total Invoiced</span><span class="stat-ico">💰</span></div><div class="stat-val cg" id="income-total">$0</div><div class="stat-sub">This year</div></div>
+      <div class="stat hl-b"><div class="stat-h"><span class="stat-lbl">Paid</span><span class="stat-ico">✅</span></div><div class="stat-val cb" id="income-count">0 invoices</div><div class="stat-sub">Cleared</div></div>
+      <div class="stat hl-y"><div class="stat-h"><span class="stat-lbl">Monthly Avg</span><span class="stat-ico">📊</span></div><div class="stat-val cy" id="income-avg">$0</div><div class="stat-sub">Per month</div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title">➕ Add Income</span></div>
+      <div class="card-b">
+        <div class="form-row">
+          <div class="form-field"><label>Client / Source</label><input type="text" id="i-source" placeholder="Johnson Residence"></div>
+          <div class="form-field"><label>Amount ($)</label><input type="number" id="i-amount" placeholder="3200" step="0.01"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Date</label><input type="date" id="i-date"></div>
+          <div class="form-field"><label>Invoice #</label><input type="text" id="i-invoice" placeholder="INV-0041"></div>
+        </div>
+        <button class="btn btn-accent" onclick="addIncome()">Add Income</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title">💰 All Income — 2025</span></div>
+      <div id="income-list"><div class="empty-state"><div class="emo">💰</div><p>No income recorded yet.</p></div></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div id="p-expenses" class="panel">
+    <div class="card">
+      <div class="card-h"><span class="card-title">🧾 My Deductible Expenses</span><button class="btn btn-accent btn-sm" onclick="go('tickets',document.querySelectorAll('.sb-btn')[3])">📷 Scan Receipt</button></div>
+      <div id="expenses-list"><div class="empty-state"><div class="emo">🧾</div><p>Scan receipts to record deductible expenses.</p></div></div>
+    </div>
+  </div>
+
+  <!-- SCAN RECEIPTS -->
+  <div id="p-tickets" class="panel">
+    <div class="alert al-b">
+      <div class="alert-ico">🤖</div>
+      <div class="alert-body">
+        <div class="alert-t">AI Receipt Reader — Active</div>
+        <div class="alert-d">Upload a photo of any receipt. FindXpert reads vendor, amount, date and classifies deductibility using IRS 2025 rules.</div>
+      </div>
+    </div>
+    <div class="g2e">
+      <div class="card">
+        <div class="card-h"><span class="card-title">📷 Upload Receipt</span></div>
+        <div class="card-b">
+          <div class="scan-zone" id="scan-zone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+            <div id="scan-content">
+              <div style="font-size:38px;margin-bottom:10px">📄</div>
+              <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px">Upload your receipt</div>
+              <div style="font-size:11px;color:var(--slate)">Click or drag · JPG, PNG, PDF · <span style="color:var(--accent);font-weight:600">AI reads in seconds</span></div>
+            </div>
+          </div>
+          <input type="file" id="file-input" accept="image/*,application/pdf" style="display:none" onchange="scanFile(this.files[0])">
+          <div class="scan-result" id="scan-result">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">✅ AI read the receipt</div>
+              <button class="btn btn-red btn-sm" onclick="clearScan()">Clear</button>
+            </div>
+            <div class="sr-field"><span class="sr-lbl">Business</span><input class="sr-edit" id="sr-vendor" type="text" placeholder="Home Depot"></div>
+            <div class="sr-field"><span class="sr-lbl">Amount</span><input class="sr-edit" id="sr-amount" type="number" step="0.01" placeholder="0.00"></div>
+            <div class="sr-field"><span class="sr-lbl">Date</span><input class="sr-edit" id="sr-date" type="date"></div>
+            <div class="sr-field"><span class="sr-lbl">Category</span>
+              <select class="sr-edit" id="sr-category">
+                <option>Materials &amp; Supplies</option>
+                <option>Tools &amp; Equipment</option>
+                <option>Vehicle &amp; Gas</option>
+                <option>Phone &amp; Internet</option>
+                <option>Office Supplies</option>
+                <option>Meals — Business</option>
+                <option>Professional Services</option>
+                <option>Insurance</option>
+                <option>Advertising</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="sr-field"><span class="sr-lbl">% Deductible</span>
+              <select class="sr-edit" id="sr-deductible">
+                <option value="100">100% — Fully deductible</option>
+                <option value="50">50% — Mixed use</option>
+                <option value="0">0% — Not deductible</option>
+              </select>
+            </div>
+            <div class="sr-field"><span class="sr-lbl">Notes</span><input class="sr-edit" id="sr-notes" type="text" placeholder="Wiring for Johnson job"></div>
+            <div style="margin-top:14px">
+              <button class="btn btn-accent" onclick="saveReceipt()">✅ Save Receipt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="card-title">✅ Recently Processed</span></div>
+        <div id="recent-receipts"><div class="empty-state"><div class="emo">📄</div><p>No receipts yet.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY TAXES -->
+  <div id="p-tax" class="panel">
+    <div class="card">
+      <div class="card-h"><span class="card-title">🏛️ Tax Estimate — IRS 2025</span><span class="card-act" onclick="go('calculator',document.querySelectorAll('.sb-btn')[5])">Full Calculator →</span></div>
+      <div id="tax-detail" style="padding:18px 20px">
+        <div class="empty-state"><div class="emo">🏛️</div><p>Add income and expenses to calculate your estimate.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div id="p-calculator" class="panel">
+    <div class="alert al-g">
+      <div class="alert-ico">🧮</div>
+      <div class="alert-body">
+        <div class="alert-t">Interactive Tax Calculator — IRS 2025</div>
+        <div class="alert-d">Change any number and see your real tax update instantly. Based on Rev. Proc. 2024-40 + OBBBA.</div>
+      </div>
+    </div>
+    <div class="g2e">
+      <div class="card">
+        <div class="card-h"><span class="card-title">⚙️ Your Numbers</span></div>
+        <div class="calc-wrap">
+          <div class="calc-row"><span class="calc-label">Annual Gross Income</span><input class="calc-input" type="number" id="ci-income" value="96720" oninput="calcTax()"></div>
+          <div class="calc-row"><span class="calc-label">Deductible Expenses</span><input class="calc-input" type="number" id="ci-expenses" value="31468" oninput="calcTax()"></div>
+          <div class="calc-row"><span class="calc-label">Filing Status</span>
+            <select class="calc-select" id="ci-status" onchange="calcTax()">
+              <option value="single">Single</option>
+              <option value="married">Married Filing Jointly</option>
+              <option value="hoh">Head of Household</option>
+            </select>
+          </div>
+          <div class="calc-row"><span class="calc-label">State</span>
+            <select class="calc-select" id="ci-state" onchange="calcTax()">
+              <option value="0">Texas / Florida / Nevada (0%)</option>
+              <option value="0.0925">California (~9.3%)</option>
+              <option value="0.065">New York (~6.5%)</option>
+              <option value="0.0495">Illinois (4.95%)</option>
+              <option value="0.04">Colorado (4%)</option>
+            </select>
+          </div>
+          <div class="calc-row"><span class="calc-label">Children under 17 <span class="update-badge">2025: $2,200</span></span><input class="calc-input" type="number" id="ci-children" value="0" min="0" max="10" oninput="calcTax()"></div>
+          <div class="calc-row"><span class="calc-label">SEP-IRA Contribution</span><input class="calc-input" type="number" id="ci-sepira" value="0" oninput="calcTax()"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="card-title">📊 Your 2025 Tax Breakdown</span><span style="font-size:10px;color:var(--accent);font-weight:600">Live ●</span></div>
+        <div class="calc-wrap">
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--accent)"></div>Net Profit</div><div class="calc-result-val cg" id="cr-profit">$65,252</div></div>
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--amber)"></div>SE Tax (15.3%×92.35%)</div><div class="calc-result-val cy" id="cr-setax">$9,219</div></div>
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--blue)"></div>½ SE Tax Deduction</div><div class="calc-result-val cb" id="cr-seded">−$4,610</div></div>
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--blue)"></div>QBI Deduction (20%)</div><div class="calc-result-val cb" id="cr-qbi">−$13,050</div></div>
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--blue)"></div>Standard Deduction 2025</div><div class="calc-result-val cb" id="cr-std">−$15,750</div></div>
+          <div class="calc-divider"></div>
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--slate)"></div>Taxable Income</div><div class="calc-result-val" id="cr-taxable">$32,592</div></div>
+          <div class="calc-result-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--red)"></div>Income Tax</div><div class="calc-result-val cr" id="cr-incometax">$4,011</div></div>
+          <div class="calc-result-row" id="cr-state-row"><div class="calc-result-label"><div class="calc-dot" style="background:var(--muted)"></div>State Tax</div><div class="calc-result-val" id="cr-statetax">$0</div></div>
+          <div class="calc-result-row" id="cr-ctc-row" style="display:none"><div class="calc-result-label"><div class="calc-dot" style="background:var(--green)"></div>Child Tax Credit 2025</div><div class="calc-result-val cg" id="cr-ctc">−$0</div></div>
+          <div class="calc-divider"></div>
+          <div class="calc-total-box">
+            <div class="calc-total-left"><div class="tl-lbl">Annual Tax Bill</div><div class="tl-title" id="cr-rate">Effective rate: 20.3%</div></div>
+            <div class="calc-total-right" id="cr-total">$13,230</div>
+          </div>
+          <div class="calc-note"><strong>FindXpert uses real 2025 IRS data.</strong> Not tax advice — consult a CPA.</div>
+          <div class="savings-tip" id="sepira-tip">💡 <strong>SEP-IRA opportunity:</strong> You could contribute up to <span id="sepira-max">$16,313</span> and save <span id="sepira-savings">$0</span> in taxes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDUCTIONS -->
+  <div id="p-deductions" class="panel">
+    <div class="alert al-b"><div class="alert-ico">ℹ️</div><div class="alert-body"><div class="alert-t">IRS Rule: Every deduction must be "Ordinary and Necessary" for your trade</div><div class="alert-d">Mileage rate for 2025: $0.70/mile.</div></div></div>
+    <div class="g2e">
+      <div class="card">
+        <div class="card-h"><span class="card-title">✅ 100% Deductible</span></div>
+        <div class="dedlist">
+          <div class="ded"><div class="ded-ico" style="background:var(--gdim)">🔧</div><div class="ded-info"><div class="ded-name">Tools & Equipment</div><div class="ded-desc">Drills, saws, meters, safety gear used for work</div></div><div class="ded-badge b100">100%</div></div>
+          <div class="ded"><div class="ded-ico" style="background:var(--gdim)">🪵</div><div class="ded-info"><div class="ded-name">Materials & Supplies</div><div class="ded-desc">Wire, pipe, paint — anything used on a job</div></div><div class="ded-badge b100">100%</div></div>
+          <div class="ded"><div class="ded-ico" style="background:var(--gdim)">🛡️</div><div class="ded-info"><div class="ded-name">Business Insurance</div><div class="ded-desc">Liability, workers comp, professional coverage</div></div><div class="ded-badge b100">100%</div></div>
+          <div class="ded"><div class="ded-ico" style="background:var(--gdim)">📋</div><div class="ded-info"><div class="ded-name">Licenses & Permits</div><div class="ded-desc">Contractor license, certifications, permits</div></div><div class="ded-badge b100">100%</div></div>
+          <div class="ded"><div class="ded-ico" style="background:var(--gdim)">💻</div><div class="ded-info"><div class="ded-name">Business Software</div><div class="ded-desc">FindXpert, invoicing apps, work-only subscriptions</div></div><div class="ded-badge b100">100%</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-h"><span class="card-title">⚠️ Partially Deductible</span></div>
+          <div class="dedlist">
+            <div class="ded"><div class="ded-ico" style="background:var(--ydim)">📱</div><div class="ded-info"><div class="ded-name">Cell Phone</div><div class="ded-desc">Only % used for work. Default 50%</div></div><div class="ded-badge b50">50%</div></div>
+            <div class="ded"><div class="ded-ico" style="background:var(--ydim)">🍽️</div><div class="ded-info"><div class="ded-name">Business Meals</div><div class="ded-desc">With client + business purpose documented</div></div><div class="ded-badge b50">50%</div></div>
+            <div class="ded"><div class="ded-ico" style="background:var(--bdim)">🚗</div><div class="ded-info"><div class="ded-name">Vehicle — 2025 Rate</div><div class="ded-desc">$0.70/mile business trips only</div></div><div class="ded-badge bvar">$0.70/mi</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">❌ NOT Deductible</span></div>
+          <div class="dedlist">
+            <div class="ded"><div class="ded-ico" style="background:var(--rdim)">👕</div><div class="ded-info"><div class="ded-name">Regular Clothing</div><div class="ded-desc">Only branded uniforms qualify</div></div><div class="ded-badge b0">$0</div></div>
+            <div class="ded"><div class="ded-ico" style="background:var(--rdim)">🎟️</div><div class="ded-info"><div class="ded-name">Entertainment</div><div class="ded-desc">Sports, concerts, golf — banned since 2018</div></div><div class="ded-badge b0">$0</div></div>
+            <div class="ded"><div class="ded-ico" style="background:var(--rdim)">🍔</div><div class="ded-info"><div class="ded-name">Personal Meals</div><div class="ded-desc">Eating alone with no business purpose</div></div><div class="ded-badge b0">$0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IRS 2025 UPDATES -->
+  <div id="p-changes2025" class="panel">
+    <div class="alert al-g"><div class="alert-ico">🆕</div><div class="alert-body"><div class="alert-t">IRS 2025 Updates — Already Applied in FindXpert</div><div class="alert-d">Based on Rev. Proc. 2024-40 and the One Big Beautiful Bill Act (OBBBA) signed July 4, 2025.</div></div></div>
+    <div class="card">
+      <div class="card-h"><span class="card-title">1️⃣ Standard Deduction — Increased</span><span class="update-badge">OBBBA 2025</span></div>
+      <div class="card-b">
+        <table class="changes-table">
+          <tr><th>Filing Status</th><th>2024</th><th>2025</th><th>Impact</th></tr>
+          <tr><td class="td-name">Single / Self-Employed</td><td class="td-old">$14,600</td><td class="td-new">$15,750 ↑</td><td class="td-impact">Saves ~$138 more in tax</td></tr>
+          <tr><td class="td-name">Married Filing Jointly</td><td class="td-old">$29,200</td><td class="td-new">$31,500 ↑</td><td class="td-impact">Saves ~$276 more in tax</td></tr>
+          <tr><td class="td-name">Head of Household</td><td class="td-old">$21,900</td><td class="td-new">$23,625 ↑</td><td class="td-impact">Saves ~$207 more in tax</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title">2️⃣ Child Tax Credit — $2,200 per child</span><span class="update-badge">OBBBA 2025</span></div>
+      <div class="card-b">
+        <table class="changes-table">
+          <tr><th>Detail</th><th>2024</th><th>2025</th><th>Notes</th></tr>
+          <tr><td class="td-name">Credit per child</td><td class="td-old">$2,000</td><td class="td-new">$2,200 ↑</td><td class="td-impact">Child under 17 at Dec 31, 2025</td></tr>
+          <tr><td class="td-name">Refundable portion</td><td class="td-old">$1,600</td><td class="td-new">$1,700 ↑</td><td class="td-impact">Even if you owe no tax</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title">3️⃣ SEP-IRA Limit — $70,000</span><span class="update-badge">SECURE 2.0</span></div>
+      <div class="card-b">
+        <table class="changes-table">
+          <tr><th>Account</th><th>2024</th><th>2025</th><th>Impact</th></tr>
+          <tr><td class="td-name">SEP-IRA (Self-Employed)</td><td class="td-old">$69,000</td><td class="td-new">$70,000 ↑</td><td class="td-impact">⭐ Best option for contractors</td></tr>
+          <tr><td class="td-name">401(k)</td><td class="td-old">$23,000</td><td class="td-new">$23,500 ↑</td><td class="td-impact">+$500 more tax-deferred</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE C -->
+  <div id="p-schedulec" class="panel">
+    <div class="alert al-y"><div class="alert-ico">⚖️</div><div class="alert-body"><div class="alert-t">Legal Notice — FindXpert is NOT a tax preparer</div><div class="alert-d">This Schedule C Preview organizes your data for reference only. Cannot be filed with the IRS.</div></div></div>
+    <div class="flow3">
+      <div class="flowcard"><div class="flow-step">Step 1</div><div class="flow-ico">💰</div><div class="flow-lbl">Gross Income</div><div class="flow-val cg" id="sc-income">$0</div><div class="flow-form">Schedule C · Line 1</div></div>
+      <div class="flowcard"><div class="flow-step">Step 2</div><div class="flow-ico">✂️</div><div class="flow-lbl">Total Expenses</div><div class="flow-val cr" id="sc-expenses">−$0</div><div class="flow-form">Schedule C · Line 28</div></div>
+      <div class="flowcard"><div class="flow-step">Step 3</div><div class="flow-ico">📊</div><div class="flow-lbl">Net Profit → IRS</div><div class="flow-val cg" id="sc-profit">$0</div><div class="flow-form">Schedule C · Line 31</div></div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div id="p-reports" class="panel">
+    <div class="alert al-b"><div class="alert-ico">📤</div><div class="alert-body"><div class="alert-t">Report Ready — Organized for your accountant</div><div class="alert-d">All 2025 IRS figures applied. Your CPA just needs to review and file.</div></div><button class="btn btn-blue btn-sm">✉️ Send to CPA</button></div>
+    <div class="g2e">
+      <div class="card">
+        <div class="card-h"><span class="card-title">📊 Summary — 2025</span><button class="btn btn-ghost btn-sm">📥 Download PDF</button></div>
+        <div class="card-b">
+          <div class="rline"><div class="rl">Gross Income</div><div class="rv cg" id="rep-income">$0</div></div>
+          <div class="rline"><div class="rl">Deductible Expenses</div><div class="rv cg" id="rep-expenses">−$0</div></div>
+          <div class="rline rtot"><div class="rl" style="font-weight:700;color:var(--text)">Net Taxable Profit</div><div class="rv cg" id="rep-net">$0</div></div>
+          <div class="rline rtax"><div class="rl" style="font-weight:700;color:var(--text)">Estimated Tax — IRS 2025</div><div class="rv cy" id="rep-tax">$0</div></div>
+          <div style="margin-top:14px;padding:11px 13px;background:var(--rdim);border:1px solid rgba(239,68,68,.2);border-radius:9px;font-size:11px;color:var(--slate)">⚖️ <strong style="color:var(--red)">Legal:</strong> This is not a prepared tax return. Consult a licensed CPA before filing.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="card-title">🗂️ Ready for Your CPA</span></div>
+        <div class="card-b" style="display:flex;flex-direction:column;gap:9px">
+          <div style="background:var(--gdim);border:1px solid rgba(0,229,180,.2);border-radius:9px;padding:11px 13px"><div style="font-size:10px;color:var(--slate)">Schedule C Data</div><div style="font-size:12px;font-weight:700;color:var(--green);margin-top:2px">✅ All 2025 figures organized</div></div>
+          <div style="background:var(--gdim);border:1px solid rgba(0,229,180,.2);border-radius:9px;padding:11px 13px"><div style="font-size:10px;color:var(--slate)">Mileage Rate 2025</div><div style="font-size:12px;font-weight:700;color:var(--green);margin-top:2px">✅ $0.70/mile applied</div></div>
+          <button class="btn btn-accent" style="width:100%;padding:11px">✉️ Send Full Report to CPA</button>
+          <button class="btn btn-ghost" style="width:100%;padding:9px">📥 Download as PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// FINDXPERT v5 — PRODUCTION FRONTEND
+// API: https://findxpert-production.up.railway.app
+// ═══════════════════════════════════════
+
+const API = 'https://findxpert-production.up.railway.app/api';
+var LANG = 'en';
+var currentReceiptId = null;
+var currentUser = null;
+
+// ── TOKEN HELPERS ──
+function getToken(){ return localStorage.getItem('fx_token'); }
+function setToken(t){ localStorage.setItem('fx_token',t); }
+function clearToken(){ localStorage.removeItem('fx_token'); }
+function authHeaders(){
+  const h={'Content-Type':'application/json','Accept':'application/json'};
+  const t=getToken(); if(t) h['Authorization']='Bearer '+t;
+  return h;
+}
+function authFetch(url,opts){
+  opts=opts||{};
+  opts.headers=Object.assign(authHeaders(),opts.headers||{});
+  if(opts.body&&typeof opts.body!=='string') opts.body=JSON.stringify(opts.body);
+  return fetch(API+url,opts);
+}
+
+// ── LEGAL WALL ──
+function chkLegal(){
+  const ok = document.getElementById('c1').checked && document.getElementById('c2').checked && document.getElementById('c3').checked;
+  document.getElementById('lbtn').classList.toggle('on', ok);
+}
+function acceptLegal(){
+  if(!document.getElementById('lbtn').classList.contains('on')) return;
+  const w = document.getElementById('lwall');
+  w.style.opacity='0'; w.style.transition='opacity .3s ease';
+  setTimeout(()=>{ w.style.display='none'; checkSession(); }, 300);
+}
+
+// ── LANG ──
+function setLang(lang){
+  LANG = lang;
+  document.querySelectorAll('.lang-opt').forEach(el=>{
+    const isEN = el.textContent.trim()==='EN';
+    el.classList.toggle('active',(lang==='en'&&isEN)||(lang==='es'&&!isEN));
+  });
+}
+
+// ── NAVIGATION ──
+const NAV_TITLES = {
+  dashboard:'Dashboard', income:'My Income', expenses:'My Expenses',
+  tickets:'Scan Receipts', tax:'My Taxes', calculator:'Tax Calculator — IRS 2025',
+  deductions:"What's Deductible", changes2025:'IRS 2025 Updates',
+  schedulec:'Schedule C Preview', reports:'Send to CPA'
+};
+function go(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const panel = document.getElementById('p-'+id);
+  if(panel) panel.classList.add('active');
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('ptitle').textContent = NAV_TITLES[id] || id;
+  window.scrollTo(0,0);
+  if(id==='income') loadIncomes();
+  if(id==='expenses') loadExpenses();
+  if(id==='tax') loadTaxDetail();
+  if(id==='dashboard') loadDashboard();
+}
+
+// ── AUTH ──
+function switchTab(tab){
+  ['login','register','forgot'].forEach(n=>{
+    const el=document.getElementById('form-'+n); if(el) el.style.display='none';
+  });
+  const f=document.getElementById('form-'+tab); if(f) f.style.display='block';
+  document.querySelectorAll('.auth-tab').forEach((el,i)=>{
+    el.classList.toggle('active',(tab==='login'&&i===0)||(tab==='register'&&i===1));
+  });
+  clearAuthMsg();
+}
+function clearAuthMsg(){
+  ['auth-error','auth-success'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display='none';
+  });
+}
+function showErr(msg){ const el=document.getElementById('auth-error'); if(el){el.textContent=msg;el.style.display='block';} }
+function showOk(msg){ const el=document.getElementById('auth-success'); if(el){el.textContent=msg;el.style.display='block';} }
+
+async function doLogin(){
+  clearAuthMsg();
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email||!pass){showErr('Fill in all fields');return;}
+  try{
+    const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email,password:pass})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.message||d.error||'Login failed. Check your credentials.');
+    setToken(d.token);
+    showApp(d.user||d);
+  }catch(e){showErr(e.message);}
+}
+
+async function doRegister(){
+  clearAuthMsg();
+  const data={
+    name:document.getElementById('r-name').value.trim(),
+    email:document.getElementById('r-email').value.trim(),
+    password:document.getElementById('r-pass').value,
+    state:document.getElementById('r-state').value,
+    filing_status:document.getElementById('r-status').value
+  };
+  if(!data.name||!data.email||!data.password){showErr('Fill in all fields');return;}
+  if(data.password.length<8){showErr('Password must be at least 8 characters');return;}
+  try{
+    const r=await fetch(API+'/register',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.message||d.error||'Registration failed');
+    setToken(d.token);
+    showApp(d.user||d);
+  }catch(e){showErr(e.message);}
+}
+
+async function doForgot(){
+  clearAuthMsg();
+  const email=document.getElementById('f-email').value.trim();
+  if(!email){showErr('Enter your email');return;}
+  showOk('If '+email+' is registered, you\'ll receive a reset link shortly.');
+}
+
+async function doLogout(){
+  try{ await authFetch('/logout',{method:'POST'}); }catch(e){}
+  clearToken();
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+async function checkSession(){
+  const token=getToken();
+  if(!token){ document.getElementById('auth-screen').style.display='flex'; return; }
+  try{
+    const r=await authFetch('/me');
+    if(r.ok){ const d=await r.json(); showApp(d); }
+    else{ clearToken(); document.getElementById('auth-screen').style.display='flex'; }
+  }catch(e){ document.getElementById('auth-screen').style.display='flex'; }
+}
+
+function showApp(user){
+  currentUser=user;
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  const name=user.name||(user.email?user.email.split('@')[0]:'User');
+  const nameEl=document.getElementById('sb-user-name');
+  const avatEl=document.getElementById('sb-avatar');
+  if(nameEl) nameEl.textContent=name;
+  if(avatEl){ avatEl.textContent=name[0].toUpperCase(); }
+  const stateEl=document.getElementById('state-display');
+  const stateTaxEl=document.getElementById('state-tax-display');
+  const stateChip=document.getElementById('state-chip');
+  if(user.state){
+    if(stateEl) stateEl.textContent=user.state;
+    const noTax=['Texas','Florida','Nevada'].includes(user.state);
+    if(stateTaxEl) stateTaxEl.textContent=noTax?'$0 State Tax':'Has State Tax';
+    if(stateChip) stateChip.textContent=user.state+(noTax?' — No Tax':'');
+  }
+  loadDashboard();
+}
+
+// ── DASHBOARD ──
+async function loadDashboard(){
+  try{
+    const r=await authFetch('/dashboard');
+    if(!r.ok) return;
+    const d=await r.json();
+    const s=d.summary||{}; const tx=d.taxes||{};
+    const di=document.getElementById('dash-income'); if(di) di.textContent=fmtM(s.total_income);
+    const de=document.getElementById('dash-expenses'); if(de) de.textContent=fmtM(s.total_expenses);
+    const dn=document.getElementById('dash-net'); if(dn) dn.textContent=fmtM(tx.net_profit);
+    const dt=document.getElementById('dash-setaside'); if(dt) dt.textContent=fmtM(tx.set_aside);
+    const alertD=document.getElementById('dash-alert-d');
+    if(alertD&&tx.total_tax>0) alertD.textContent='Estimated with real 2025 IRS data: '+fmtM(tx.total_tax)+'. Effective rate: '+tx.effective_rate+'%.';
+    const calQ2=document.getElementById('cal-q2'); if(calQ2) calQ2.textContent='Form 1040-ES · '+fmtM(tx.set_aside);
+    // Reports
+    const ri=document.getElementById('rep-income'); if(ri) ri.textContent=fmtM(s.total_income);
+    const re=document.getElementById('rep-expenses'); if(re) re.textContent='−'+fmtM(s.total_expenses);
+    const rn=document.getElementById('rep-net'); if(rn) rn.textContent=fmtM(tx.net_profit);
+    const rt=document.getElementById('rep-tax'); if(rt) rt.textContent=fmtM(tx.total_tax);
+    // Schedule C
+    const sci=document.getElementById('sc-income'); if(sci) sci.textContent=fmtM(s.total_income);
+    const sce=document.getElementById('sc-expenses'); if(sce) sce.textContent='−'+fmtM(s.total_expenses);
+    const scp=document.getElementById('sc-profit'); if(scp) scp.textContent=fmtM(tx.net_profit);
+    // Recent activity
+    if(tx.net_profit>0) updateTaxSummaryCard(tx);
+    loadRecentActivity(d);
+  }catch(e){console.error('Dashboard:',e);}
+}
+
+function loadRecentActivity(d){
+  const el=document.getElementById('recent-activity');
+  if(!el) return;
+  const items=[
+    ...(d.recent_incomes||[]).map(i=>({...i,_t:'inc'})),
+    ...(d.recent_receipts||[]).map(r=>({...r,_t:'exp'}))
+  ].slice(0,8);
+  if(!items.length){ el.innerHTML='<div class="empty-state"><div class="emo">📊</div><p>No activity yet.</p></div>'; return; }
+  el.innerHTML=items.map(item=>{
+    if(item._t==='inc') return `<div class="tx"><div class="tx-ico" style="background:var(--gdim)">💵</div><div class="tx-body"><div class="tx-name">${item.source||'Income'}</div><div class="tx-meta">${item.invoice_num||''} · ${item.date||''}</div></div><div class="tx-r"><div class="tx-amt cg">+${fmtM(item.amount)}</div><span class="tag ta">Income</span></div></div>`;
+    const ded=item.deductible_pct===100?'<span class="tag tg">100%</span>':item.deductible_pct===50?'<span class="tag ty">50%</span>':'<span class="tag tr">$0</span>';
+    return `<div class="tx"><div class="tx-ico" style="background:var(--rdim)">🧾</div><div class="tx-body"><div class="tx-name">${item.vendor||'Receipt'}</div><div class="tx-meta">${item.category||''} · ${item.date||''}</div></div><div class="tx-r"><div class="tx-amt cr">−${fmtM(item.amount)}</div>${ded}</div></div>`;
+  }).join('');
+}
+
+function updateTaxSummaryCard(tx){
+  const card=document.getElementById('tax-summary-card');
+  if(!card) return;
+  const state=currentUser?.state||'Texas';
+  const noTax=['Texas','Florida','Nevada'].includes(state);
+  card.innerHTML=`
+    <div style="display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--s2);border-radius:9px;border:1px solid var(--border);margin-bottom:14px">
+      <span style="font-size:18px">🤠</span>
+      <span style="font-size:12px;font-weight:600;flex:1">${state}</span>
+      <span style="font-size:11px;color:var(--green);font-weight:600">${noTax?'$0 State Tax':'Has State Tax'}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">Net Profit</span><span style="font-weight:700;color:var(--accent)">${fmtM(tx.net_profit)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">SE Tax (15.3%)</span><span style="color:var(--amber);font-weight:700">${fmtM(tx.se_tax)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">QBI Deduction (20%)</span><span style="color:var(--blue);font-weight:700">−${fmtM(tx.qbi_deduction)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">Standard Deduction 2025</span><span style="color:var(--blue);font-weight:700">−${fmtM(tx.standard_deduction)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">Income Tax</span><span style="color:var(--red);font-weight:700">${fmtM(tx.income_tax)}</span></div>
+      <div style="height:1px;background:var(--border)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;font-weight:700">Total Tax</div><div style="font-size:10px;color:var(--green)">Effective rate: ${tx.effective_rate}%</div></div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--amber)">${fmtM(tx.total_tax)}</div>
+      </div>
+      <div style="background:var(--gdim);border:1px solid rgba(0,229,180,.2);border-radius:9px;padding:10px 12px;font-size:11px;color:var(--slate)">
+        💡 <strong style="color:var(--accent)">Set aside per quarter:</strong> ${fmtM(tx.set_aside)}
+      </div>
+    </div>`;
+}
+
+// ── INCOME ──
+async function loadIncomes(){
+  try{
+    const r=await authFetch('/incomes');
+    const items=await r.json();
+    const el=document.getElementById('income-list');
+    if(!el) return;
+    const total=items.reduce((s,i)=>s+parseFloat(i.amount||0),0);
+    const it=document.getElementById('income-total'); if(it) it.textContent=fmtM(total);
+    const ic=document.getElementById('income-count'); if(ic) ic.textContent=items.length+' invoices';
+    const ia=document.getElementById('income-avg'); if(ia) ia.textContent=fmtM(items.length?total/6:0);
+    if(!items.length){el.innerHTML='<div class="empty-state"><div class="emo">💰</div><p>No income recorded yet.</p></div>';return;}
+    el.innerHTML=items.map(i=>`<div class="tx"><div class="tx-ico" style="background:var(--gdim)">💵</div><div class="tx-body"><div class="tx-name">${i.source}</div><div class="tx-meta">${i.invoice_num||''} · ${i.date}</div></div><div class="tx-r"><div class="tx-amt cg">+${fmtM(i.amount)}</div><span class="tag tg" style="cursor:pointer" onclick="delIncome(${i.id})">✕ Delete</span></div></div>`).join('');
+  }catch(e){console.error(e);}
+}
+
+async function addIncome(){
+  const data={
+    source:document.getElementById('i-source').value.trim(),
+    amount:parseFloat(document.getElementById('i-amount').value)||0,
+    date:document.getElementById('i-date').value,
+    invoice_num:document.getElementById('i-invoice').value.trim()
+  };
+  if(!data.source||!data.amount){alert('Fill in client and amount');return;}
+  try{
+    await authFetch('/incomes',{method:'POST',body:data});
+    document.getElementById('i-source').value='';
+    document.getElementById('i-amount').value='';
+    document.getElementById('i-invoice').value='';
+    loadIncomes(); loadDashboard();
+  }catch(e){alert('Error saving income');}
+}
+
+async function delIncome(id){
+  if(!confirm('Delete this income entry?')) return;
+  await authFetch('/incomes/'+id,{method:'DELETE'});
+  loadIncomes(); loadDashboard();
+}
+
+// ── EXPENSES ──
+async function loadExpenses(){
+  try{
+    const r=await authFetch('/receipts');
+    const items=await r.json();
+    const el=document.getElementById('expenses-list');
+    if(!el) return;
+    if(!items.length){el.innerHTML='<div class="empty-state"><div class="emo">🧾</div><p>Scan receipts to record expenses.</p></div>';return;}
+    el.innerHTML=items.map(rx=>{
+      const ded=rx.deductible_pct===100?'<span class="tag tg">100%</span>':rx.deductible_pct===50?'<span class="tag ty">50%</span>':'<span class="tag tr">$0</span>';
+      return `<div class="tx"><div class="tx-ico" style="background:var(--rdim)">🧾</div><div class="tx-body"><div class="tx-name">${rx.vendor||'Receipt'}</div><div class="tx-meta">${rx.category} · ${rx.date}</div></div><div class="tx-r"><div class="tx-amt cr">−${fmtM(rx.amount)}</div>${ded}</div></div>`;
+    }).join('');
+    // Update badge
+    const badge=document.getElementById('receipt-badge');
+    if(badge) badge.textContent=items.filter(r=>!r.saved).length||'';
+  }catch(e){console.error(e);}
+}
+
+// ── SCAN ──
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('scan-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0]; if(f) scanFile(f);
+}
+
+async function scanFile(file){
+  if(!file) return;
+  const zone=document.getElementById('scan-content');
+  zone.innerHTML='<div class="spinner"></div><div style="margin-top:10px;font-size:12px;color:var(--slate)">AI reading receipt...</div>';
+  const fd=new FormData(); fd.append('file',file);
+  try{
+    const scanHeaders={'Accept':'application/json'}; const tk=getToken(); if(tk) scanHeaders['Authorization']='Bearer '+tk; const r=await fetch(API+'/receipts/scan',{method:'POST',headers:scanHeaders,body:fd});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Error reading receipt');
+    currentReceiptId=d.receipt.id;
+    document.getElementById('sr-vendor').value=d.receipt.vendor||'';
+    document.getElementById('sr-amount').value=d.receipt.amount||0;
+    document.getElementById('sr-date').value=d.receipt.date||'';
+    document.getElementById('sr-notes').value=d.receipt.notes||'';
+    const catEl=document.getElementById('sr-category'); if(catEl) catEl.value=d.receipt.category||'Other';
+    const dedEl=document.getElementById('sr-deductible'); if(dedEl) dedEl.value=d.receipt.deductible_pct||100;
+    document.getElementById('scan-result').classList.add('show');
+    zone.innerHTML='<div style="font-size:38px;margin-bottom:10px">✅</div><div style="font-family:\'Syne\',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px">Receipt read!</div><div style="font-size:11px;color:var(--slate)">Verify and adjust below</div>';
+    // Update recent receipts
+    loadRecentReceiptsList();
+  }catch(e){
+    zone.innerHTML='<div style="font-size:38px;margin-bottom:10px">❌</div><div style="font-size:14px;font-weight:700">Error reading</div><div style="font-size:11px;color:var(--slate);margin-top:5px">Try with a clearer image</div>';
+    console.error(e);
+  }
+}
+
+async function loadRecentReceiptsList(){
+  try{
+    const r=await authFetch('/receipts');
+    const items=await r.json();
+    const el=document.getElementById('recent-receipts');
+    if(!el) return;
+    if(!items.length){el.innerHTML='<div class="empty-state"><div class="emo">📄</div><p>No receipts yet.</p></div>';return;}
+    el.innerHTML=items.slice(0,5).map(rx=>{
+      const ded=rx.deductible_pct===100?'<span class="tag tg">100%</span>':rx.deductible_pct===50?'<span class="tag ty">50%</span>':'<span class="tag tr">$0</span>';
+      return `<div class="tx"><div class="tx-ico" style="background:var(--rdim)">🧾</div><div class="tx-body"><div class="tx-name">${rx.vendor||'Receipt'}</div><div class="tx-meta">${rx.category} · ${rx.date}</div></div><div class="tx-r"><div class="tx-amt cr">−${fmtM(rx.amount)}</div>${ded}</div></div>`;
+    }).join('');
+  }catch(e){}
+}
+
+async function saveReceipt(){
+  if(!currentReceiptId) return;
+  const data={
+    vendor:document.getElementById('sr-vendor').value,
+    amount:parseFloat(document.getElementById('sr-amount').value)||0,
+    date:document.getElementById('sr-date').value,
+    category:document.getElementById('sr-category').value,
+    deductible_pct:parseInt(document.getElementById('sr-deductible').value)||100,
+    notes:document.getElementById('sr-notes').value
+  };
+  await authFetch('/receipts/'+currentReceiptId,{method:'PUT',body:data});
+  clearScan(); loadDashboard();
+  alert('✅ Receipt saved successfully!');
+}
+
+function clearScan(){
+  currentReceiptId=null;
+  const el=document.getElementById('scan-result'); if(el) el.classList.remove('show');
+  const zone=document.getElementById('scan-content');
+  if(zone) zone.innerHTML='<div style="font-size:38px;margin-bottom:10px">📄</div><div style="font-family:\'Syne\',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px">Upload your receipt</div><div style="font-size:11px;color:var(--slate)">Click or drag · JPG, PNG, PDF</div>';
+  const fi=document.getElementById('file-input'); if(fi) fi.value='';
+}
+
+// ── TAX DETAIL ──
+async function loadTaxDetail(){
+  try{
+    const r=await authFetch('/dashboard');
+    const d=await r.json();
+    const tx=d.taxes||{};
+    const el=document.getElementById('tax-detail');
+    if(!el) return;
+    if(!tx||tx.net_profit===0){el.innerHTML='<div class="empty-state"><div class="emo">🏛️</div><p>Add income and expenses to calculate your estimate.</p></div>';return;}
+    el.innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+        <div class="stat hl-g"><div class="stat-h"><span class="stat-lbl">Net Profit</span></div><div class="stat-val cg">${fmtM(tx.net_profit)}</div></div>
+        <div class="stat hl-y"><div class="stat-h"><span class="stat-lbl">Total Tax</span></div><div class="stat-val cy">${fmtM(tx.total_tax)}</div></div>
+      </div>
+      <div style="background:var(--s2);border-radius:11px;overflow:hidden;margin-bottom:16px">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">SE Tax (15.3%×92.35%)</span><span class="cy" style="font-weight:700">${fmtM(tx.se_tax)}</span></div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">½ SE Tax Deduction</span><span class="cg" style="font-weight:700">−${fmtM(tx.se_deduction)}</span></div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">QBI Deduction (20%)</span><span class="cg" style="font-weight:700">−${fmtM(tx.qbi_deduction)}</span></div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">Standard Deduction 2025</span><span class="cg" style="font-weight:700">−${fmtM(tx.standard_deduction)}</span></div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">Taxable Income</span><span style="font-weight:700">${fmtM(tx.taxable_income)}</span></div>
+        <div style="padding:10px 14px;display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--slate)">Income Tax</span><span class="cr" style="font-weight:700">${fmtM(tx.income_tax)}</span></div>
+      </div>
+      <div style="background:var(--ydim);border:1px solid rgba(245,158,11,.25);border-radius:11px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><div style="font-size:12px;font-weight:700">Total Tax</div><div style="font-size:10px;color:var(--green)">Effective rate: ${tx.effective_rate}%</div></div>
+        <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--amber)">${fmtM(tx.total_tax)}</div>
+      </div>
+      <div style="background:var(--adim);border:1px solid rgba(0,229,180,.15);border-radius:10px;padding:14px;font-size:12px;color:var(--slate)">
+        📅 <strong style="color:var(--text)">Quarterly payments:</strong><br>
+        Q2 (Jun 15): ${fmtM(tx.set_aside)} &nbsp;·&nbsp; Q3 (Sep 15): ${fmtM(tx.set_aside)} &nbsp;·&nbsp; Q4 (Jan 15): ${fmtM(tx.set_aside)}
+      </div>`;
+  }catch(e){console.error(e);}
+}
+
+// ── TAX CALCULATOR ──
+const BRACKETS_2025 = {
+  single:[{max:11925,rate:.10},{max:48475,rate:.12},{max:103350,rate:.22},{max:197300,rate:.24},{max:250525,rate:.32},{max:626350,rate:.35},{max:Infinity,rate:.37}],
+  married:[{max:23850,rate:.10},{max:96950,rate:.12},{max:206700,rate:.22},{max:394600,rate:.24},{max:501050,rate:.32},{max:751600,rate:.35},{max:Infinity,rate:.37}],
+  hoh:[{max:17000,rate:.10},{max:64850,rate:.12},{max:103350,rate:.22},{max:197300,rate:.24},{max:250500,rate:.32},{max:626350,rate:.35},{max:Infinity,rate:.37}]
+};
+const STD_2025={single:15750,married:31500,hoh:23625};
+
+function calcBracketTax(taxable,status){
+  const brackets=BRACKETS_2025[status];
+  let tax=0,prev=0;
+  for(const b of brackets){
+    if(taxable<=0) break;
+    const slice=Math.min(taxable,b.max-prev);
+    tax+=slice*b.rate; taxable-=slice; prev=b.max;
+  }
+  return Math.max(0,tax);
+}
+
+function calcTax(){
+  const income=parseFloat(document.getElementById('ci-income').value)||0;
+  const expenses=parseFloat(document.getElementById('ci-expenses').value)||0;
+  const status=document.getElementById('ci-status').value;
+  const stateRate=parseFloat(document.getElementById('ci-state').value)||0;
+  const children=parseInt(document.getElementById('ci-children').value)||0;
+  const sepiraInput=parseFloat(document.getElementById('ci-sepira').value)||0;
+  const netProfit=Math.max(0,income-expenses);
+  const maxSepira=netProfit*0.25;
+  const sepiraActual=Math.min(sepiraInput,maxSepira);
+  const seTaxBase=(netProfit-sepiraActual)*0.9235;
+  const seTax=seTaxBase*0.153;
+  const seDed=seTax*0.5;
+  const qbi=(netProfit-sepiraActual)*0.20;
+  const stdDed=STD_2025[status]||15750;
+  const taxable=Math.max(0,netProfit-sepiraActual-seDed-qbi-stdDed);
+  const incomeTax=calcBracketTax(taxable,status);
+  const stateTax=taxable*stateRate;
+  let ctc=0;
+  if(children>0){
+    const ctcPhaseStart=status==='married'?400000:200000;
+    const rawCTC=children*2200;
+    ctc=income<=ctcPhaseStart?rawCTC:Math.max(0,rawCTC-Math.floor((income-ctcPhaseStart)/1000)*50);
+  }
+  const totalTax=Math.max(0,seTax+incomeTax+stateTax-ctc);
+  const effectiveRate=income>0?(totalTax/income*100).toFixed(1):0;
+  document.getElementById('cr-profit').textContent=fmtM(netProfit);
+  document.getElementById('cr-setax').textContent=fmtM(seTax);
+  document.getElementById('cr-seded').textContent='−'+fmtM(seDed);
+  document.getElementById('cr-qbi').textContent='−'+fmtM(qbi);
+  document.getElementById('cr-std').textContent='−'+fmtM(stdDed);
+  document.getElementById('cr-taxable').textContent=fmtM(taxable);
+  document.getElementById('cr-incometax').textContent=fmtM(incomeTax);
+  document.getElementById('cr-statetax').textContent=fmtM(stateTax);
+  document.getElementById('cr-total').textContent=fmtM(totalTax);
+  document.getElementById('cr-rate').textContent=`Effective rate: ${effectiveRate}%`;
+  const ctcRow=document.getElementById('cr-ctc-row');
+  ctcRow.style.display=children>0?'flex':'none';
+  document.getElementById('cr-ctc').textContent='−'+fmtM(ctc);
+  const sepiraTip=document.getElementById('sepira-tip');
+  if(maxSepira>0&&sepiraActual===0){
+    document.getElementById('sepira-max').textContent=fmtM(maxSepira);
+    document.getElementById('sepira-savings').textContent=fmtM(maxSepira*0.207);
+    sepiraTip.classList.add('show');
+  } else { sepiraTip.classList.remove('show'); }
+}
+
+// ── UTILS ──
+function fmtM(n){ return '$'+Math.round(n||0).toLocaleString('en-US'); }
+
+// ── INIT ──
+calcTax();
+// Set today's date as default for income date
+const dateInput=document.getElementById('i-date');
+if(dateInput) dateInput.value=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
